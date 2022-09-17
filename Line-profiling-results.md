@@ -1,3 +1,5 @@
+# _pair_up
+
 ```
 Timer unit: 1e-06 s
 
@@ -70,10 +72,12 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    274                                               )
 ```
 
+# Sample
+
 ```
 Timer unit: 1e-06 s
 
-Total time: 85.64 s
+Total time: 57.1101 s
 File: matcher.py
 Function: sample at line 105
 
@@ -105,51 +109,52 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    128                                               Returns:
    129                                                   Set of indices of people belonging into group, joint availabilities
    130                                               """
-   131    829522     400763.0      0.5      0.5      if n == 0:
-   132    195512     192668.0      1.0      0.2          return np.array([], dtype="int"), 0
-   133    634010     313410.0      0.5      0.4      if rng is None:
+   131    829522     312455.0      0.4      0.5      if n == 0:
+   132    195512     154890.0      0.8      0.3          return np.array([], dtype="int"), 0
+   133    634010     244816.0      0.4      0.4      if rng is None:
    134                                                   rng = np.random.RandomState()
-   135    634010     284402.0      0.4      0.3      if availabilities is None:
+   135    634010     224213.0      0.4      0.4      if availabilities is None:
    136                                                   availabilities = np.full((len(mask), 1), True)
-   137    634010     288692.0      0.5      0.3      group = []
-   138    634010     442747.0      0.7      0.5      mask = mask.copy()
+   137    634010     224591.0      0.4      0.4      group = []
+   138    634010     345558.0      0.5      0.6      mask = mask.copy()
    139
-   140    634010     337731.0      0.5      0.4      def update_availabilities_with_mask(availabilities, mask):
+   140    634010     266200.0      0.4      0.5      def update_availabilities_with_mask(availabilities, mask):
    141                                                   return availabilities & mask.reshape(-1, 1)
    142
-   143    634010    2025607.0      3.2      2.4      availabilities = update_availabilities_with_mask(availabilities, mask).copy()
-   144    634010    3601909.0      5.7      4.2      av_sums: np.ndarray = np.sum(availabilities, axis=1)
-   145    634010     908285.0      1.4      1.1      nonzero_av_mask = av_sums > 0
-   146    634010     368691.0      0.6      0.4      if not any(nonzero_av_mask):
+   143    634010    1612041.0      2.5      2.8      availabilities = update_availabilities_with_mask(availabilities, mask).copy()
+   144    634010    2855311.0      4.5      5.0      av_sums: np.ndarray = np.sum(availabilities, axis=1)
+   145    634010     724283.0      1.1      1.3      nonzero_av_mask = av_sums > 0
+   146    634010     289836.0      0.5      0.5      if not any(nonzero_av_mask):
    147                                                   raise IncompatibleAvailabilities(
    148                                                       "Only zero availabilities left, cannot assign people to group"
    149                                                   )
-   150    634010    1549405.0      2.4      1.8      lowest_availability = av_sums[nonzero_av_mask].min()
-   151    634010     969080.0      1.5      1.1      idx_lowest_availabilities = (av_sums == lowest_availability).nonzero()[0]
-   152    634010    6024992.0      9.5      7.0      idx_first_person = rng.choice(idx_lowest_availabilities)
-   153    634010     388905.0      0.6      0.5      assert mask[idx_first_person]
-   154    634010     359151.0      0.6      0.4      base_availability = availabilities[idx_first_person]
-   155    634010     343234.0      0.5      0.4      group.append(idx_first_person)
-   156    634010     363162.0      0.6      0.4      mask[idx_first_person] = False
-   157    634010    1386313.0      2.2      1.6      availabilities = update_availabilities_with_mask(availabilities, mask)
-   158    634010     331805.0      0.5      0.4      n -= 1
-   159    634010     314704.0      0.5      0.4      assert n >= 1
-   160   1903256     997854.0      0.5      1.2      for _ in range(n):
-   161   1269406    2276676.0      1.8      2.7          if mask.sum() == 0:
+   150    634010    1229797.0      1.9      2.2      lowest_availability = av_sums[nonzero_av_mask].min()
+   151    634010     762289.0      1.2      1.3      idx_lowest_availabilities = (av_sums == lowest_availability).nonzero()[0]
+   152    634010    4814774.0      7.6      8.4      idx_first_person = rng.choice(idx_lowest_availabilities)
+   153    634010     308589.0      0.5      0.5      assert mask[idx_first_person]
+   154    634010     281255.0      0.4      0.5      base_availability = availabilities[idx_first_person]
+   155    634010     274915.0      0.4      0.5      group.append(idx_first_person)
+   156    634010     278753.0      0.4      0.5      mask[idx_first_person] = False
+   157    634010    1090927.0      1.7      1.9      availabilities = update_availabilities_with_mask(availabilities, mask)
+   158    634010     262058.0      0.4      0.5      n -= 1
+   159    634010     249645.0      0.4      0.4      assert n >= 1
+   160   1903256     777213.0      0.4      1.4      for _ in range(n):
+   161   1269406    1822815.0      1.4      3.2          if mask.sum() == 0:
    162                                                       raise IncompatibleAvailabilities("Mask is all False.")
-   163   1269406    2163600.0      1.7      2.5          joint_availabilities = availabilities & base_availability
-   164   1269406    7063490.0      5.6      8.2          av_sums = np.sum(availabilities, axis=1)
-   165   1269406    6531218.0      5.1      7.6          joint_av_sums = np.sum(joint_availabilities, axis=1)
-   166   3808218   11423370.0      3.0     13.3          probs = np.min(
-   167   1269406    5419519.0      4.3      6.3              (np.full_like(joint_av_sums, max_joint_av_boon), joint_av_sums), axis=0
-   168   1269406    1670670.0      1.3      2.0          ) / (wasted_resource_offset + av_sums)
-   169   1269406    2335362.0      1.8      2.7          if probs.sum() == 0:
-   170       160        232.0      1.4      0.0              raise IncompatibleAvailabilities
-   171   1269246    2958294.0      2.3      3.5          probs /= probs.sum()
-   172   1269246   14625759.0     11.5     17.1          idx_next_person = rng.choice(len(mask), p=probs)
-   173   1269246    1269662.0      1.0      1.5          base_availability &= availabilities[idx_next_person]
-   174   1269246     703986.0      0.6      0.8          mask[idx_next_person] = False
-   175   1269246    2796449.0      2.2      3.3          availabilities = update_availabilities_with_mask(availabilities, mask)
-   176   1269246     782836.0      0.6      0.9          group.append(idx_next_person)
-   177    633850    1425337.0      2.2      1.7      return np.array(group), base_availability.sum()
+   163   1269406    1706088.0      1.3      3.0          joint_availabilities = availabilities & base_availability
+   164   1269406    5558249.0      4.4      9.7          av_sums = np.sum(availabilities, axis=1)
+   165   1269406    5153821.0      4.1      9.0          joint_av_sums = np.sum(joint_availabilities, axis=1)
+   166   2538812    2765928.0      1.1      4.8          probs = np.minimum(max_joint_av_boon, joint_av_sums) / (
+   167   1269406    1159238.0      0.9      2.0              wasted_resource_offset + av_sums
+   168                                                   )
+   169   1269406    1820029.0      1.4      3.2          if probs.sum() == 0:
+   170       160        175.0      1.1      0.0              raise IncompatibleAvailabilities
+   171   1269246    2340028.0      1.8      4.1          probs /= probs.sum()
+   172   1269246   11725065.0      9.2     20.5          idx_next_person = rng.choice(len(mask), p=probs)
+   173   1269246     980884.0      0.8      1.7          base_availability &= availabilities[idx_next_person]
+   174   1269246     524976.0      0.4      0.9          mask[idx_next_person] = False
+   175   1269246    2212088.0      1.7      3.9          availabilities = update_availabilities_with_mask(availabilities, mask)
+   176   1269246     610854.0      0.5      1.1          group.append(idx_next_person)
+   177    633850    1145473.0      1.8      2.0      return np.array(group), base_availability.sum()
+
 ```
